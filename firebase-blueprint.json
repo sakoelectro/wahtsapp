@@ -1,0 +1,119 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Minimal authenticated profile for a MultiLink subscriber account.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID owning this profile."
+        },
+        "email": {
+          "type": "string",
+          "description": "Verified Google account email."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Display name shown in the subscription card."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp written via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp written via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": ["userId", "createdAt", "updatedAt"]
+    },
+    "Subscription": {
+      "title": "Subscription",
+      "description": "Server-authoritative SasPay monthly subscription state. Read-only for clients; written solely by the verified webhook backend using Firebase Admin SDK.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID owning this subscription."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["FREE", "PENDING", "ACTIVE", "EXPIRED"],
+          "description": "Current subscription status."
+        },
+        "planId": {
+          "type": "string",
+          "description": "Active plan identifier (e.g. monthly_pro)."
+        },
+        "expiresAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp when the current paid monthly period expires."
+        },
+        "lastPaymentId": {
+          "type": "string",
+          "description": "Most recent verified SasPay payment ID."
+        },
+        "currency": {
+          "type": "string",
+          "description": "Billing currency code (e.g. XOF)."
+        },
+        "network": {
+          "type": "string",
+          "description": "SasPay payment network identifier."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last server update timestamp."
+        }
+      },
+      "required": ["userId", "status", "updatedAt"]
+    },
+    "PaymentEvent": {
+      "title": "PaymentEvent",
+      "description": "Server-only SasPay transaction ledger for webhook idempotency and verification.",
+      "type": "object",
+      "properties": {
+        "paymentId": {
+          "type": "string"
+        },
+        "userId": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["PENDING", "SUCCESS", "FAILED", "CANCELLED"]
+        },
+        "amount": {
+          "type": "string"
+        },
+        "currency": {
+          "type": "string"
+        },
+        "processedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["paymentId", "userId", "status"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private authenticated user profile."
+    },
+    "/subscriptions/{userId}": {
+      "schema": { "$ref": "#/entities/Subscription" },
+      "description": "Read-only subscription status synced to client; mutations strictly server-side via SasPay webhook."
+    },
+    "/payment_events/{eventId}": {
+      "schema": { "$ref": "#/entities/PaymentEvent" },
+      "description": "Server-only SasPay idempotency and audit ledger."
+    }
+  }
+}

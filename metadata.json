@@ -1,0 +1,6 @@
+{
+  "name": "MultiLink",
+  "description": "Gérez plusieurs comptes WhatsApp via le mode Appareils connectés officiel avec guide pas à pas et outils de communication intelligents.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
